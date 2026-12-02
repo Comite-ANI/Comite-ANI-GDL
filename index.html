@@ -177,6 +177,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .banner{background:#1f6b45;color:#fff;padding:14px max(5vw,16px);text-align:center;font-weight:600}
 .banner.wait{background:#6d5320}
 .banner[hidden]{display:none}
+.steps{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:st}
+.steps li{counter-increment:st;font-size:13px;font-weight:600;color:var(--soft);text-align:center;line-height:1.3}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;background:var(--field);border:1px solid var(--line);color:var(--soft);font-size:14px}
+.steps li.on{color:var(--ink)}.steps li.on::before{background:var(--vino);border-color:var(--vino);color:#fff}
+.steps li.done::before{background:#1f6b45;border-color:#1f6b45;color:#fff;content:"✓"}
+.going{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;margin:4px 0 14px}
+.going[hidden]{display:none}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--vino);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 /* nosotros / pie */
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .about h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
@@ -274,6 +283,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     </div>
 
     <form class="card" id="ticketForm" novalidate>
+      <ol class="steps" aria-label="Pasos para comprar"><li class="on" id="st1">Tus datos</li><li id="st2">Pago en Mercado Pago</li><li id="st3">Confirmación en tu correo</li></ol>
       <div id="ticketFields">
         <div class="field"><label class="l" for="tId">ID UP</label><input type="text" id="tId" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej. 0280720"><div class="hint">Un boleto por ID.</div></div>
         <div class="field"><label class="l" for="tName">Nombre completo</label><input type="text" id="tName" autocomplete="name" maxlength="90"></div>
@@ -284,19 +294,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
             <label class="opt"><input type="radio" name="car" value="Otra carrera"><b>Otra carrera</b><span>Todas son bienvenidas</span></label>
           </div>
         </div>
-        <div class="field"><span class="l">Pago</span>
-          <div class="hint" style="font-size:15px">Al registrarte te llevamos a Mercado Pago para pagar $97 con tarjeta, saldo de Mercado Pago o efectivo en tienda.</div>
-        </div>
         <p class="err" id="tErr" role="alert"></p>
         <button class="btn btn-vino" type="submit" id="tBtn" style="width:100%">Adquiere tu boleto</button>
+        <p class="hint" style="text-align:center;margin:10px 0 0">Al dar clic te llevamos a Mercado Pago para pagar $97 con tarjeta, saldo de Mercado Pago o efectivo. Al confirmarse el pago te mandamos tu boleto a tu correo UP.</p>
       </div>
       <div class="ok" id="tOk" aria-live="polite">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#8a1538"/><path d="M17 29l7 7 15-16" fill="none" stroke="#d8bd85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <h3>¡Tu lugar está apartado!</h3>
         <div class="folio" id="tFolio"></div>
+        <p class="going" id="tGoing" hidden><span class="spin" aria-hidden="true"></span>Te estamos llevando a Mercado Pago…</p>
         <p id="tNext" class="lead" style="margin:0 auto 16px"></p>
         <div class="upbox" id="upBox" hidden>
-          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" target="_blank" rel="noopener" style="width:100%;margin-bottom:10px">Pagar $97 con Mercado Pago</a>
+          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" style="width:100%;margin-bottom:10px">Pagar $97 con Mercado Pago</a>
           <div class="hint">Pagas en la página segura de Mercado Pago. En cuanto se acredite, tu boleto queda pagado automáticamente.<span id="rifaHint"> Si pagas a más tardar el 31 de enero, entras a la rifa.</span></div>
           <details class="fallback">
             <summary>¿Ya pagaste y tu boleto no aparece como pagado? Sube tu comprobante</summary>
@@ -517,15 +526,19 @@ $("ticketForm").addEventListener("submit", async e => {
     if (typeof r.vendidos === "number") sold = r.vendidos;
     lastTicket = { id, pay };
     $("tFolio").textContent = "CNV-" + id;
-    if (r.pagar && /^https:\/\//.test(r.pagar)) $("mpBtn").href = r.pagar;
-    $("tNext").textContent = `Último paso: paga $${PRICE} con Mercado Pago. El 4 de febrero nos vemos en la Terraza de Rectoría; trae tu credencial para firmar la lista.`;
+    const link = r.pagar && /^https:\/\//.test(r.pagar) ? r.pagar : "";
+    if (link) $("mpBtn").href = link;
+    $("st1").className = "done"; $("st2").className = "on";
+    $("tNext").textContent = `Paga $${PRICE} en Mercado Pago. Al confirmarse, te llega tu boleto a ${id}@up.edu.mx. Si no se abrió solo, usa el botón.`;
+    $("tGoing").hidden = !(API && r.automatico && link);
+    if (API && r.automatico && link) setTimeout(() => { location.href = link; }, 1200);
     $("upBox").hidden = false; $("upOk").hidden = true; $("upErr").textContent = ""; $("upBtn").hidden = false; $("tFile").value = "";
     $("ticketFields").hidden = true; $("tOk").classList.add("show");
   } catch (x) {
     err.textContent = MSG[x.message] || "No se pudo registrar tu boleto. Revisa tu conexión e intenta de nuevo.";
   } finally { paint(); }
 });
-$("tAgain").addEventListener("click", () => { $("ticketForm").reset(); $("tOk").classList.remove("show"); $("ticketFields").hidden = false; $("tId").focus(); });
+$("tAgain").addEventListener("click", () => { $("st1").className = "on"; $("st2").className = ""; $("ticketForm").reset(); $("tOk").classList.remove("show"); $("ticketFields").hidden = false; $("tId").focus(); });
 
 /* comprobante de transferencia */
 async function shrink(file) {
@@ -576,7 +589,7 @@ function showResult(r, id) {
   box.classList.add("wait"); b.textContent = "Boleto registrado · pago pendiente";
   p.textContent = "Todavía no vemos tu pago. Si acabas de pagar, puede tardar unos minutos; vuelve a consultar en un rato.";
   if (r.pagar && /^https:\/\//.test(r.pagar)) {
-    const a = document.createElement("a"); a.className = "btn btn-oro small-btn"; a.href = r.pagar; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Pagar $97 con Mercado Pago";
+    const a = document.createElement("a"); a.className = "btn btn-oro small-btn"; a.href = r.pagar; a.textContent = "Pagar $97 con Mercado Pago";
     const q = document.createElement("p"); q.appendChild(a); box.appendChild(q);
   }
 }
@@ -599,7 +612,7 @@ async function regreso() {
     let r = await consultar(id);
     if (r.ok && r.existe && !r.pagado) { await new Promise(t => setTimeout(t, 4000)); r = await consultar(id); }
     $("cId").value = id; showResult(r, id);
-    if (r.ok && r.pagado) { ban.className = "banner"; ban.textContent = "¡Pago confirmado! Tu boleto " + r.folio + " está listo. Te esperamos el 4 de febrero."; }
+    if (r.ok && r.pagado) { ban.className = "banner"; ban.textContent = "¡Pago confirmado! Tu boleto " + r.folio + " está listo y te lo mandamos a " + id + "@up.edu.mx. Te esperamos el 4 de febrero."; }
     else { ban.textContent = "Tu pago se está procesando. Consulta tu boleto en unos minutos con tu ID."; }
   } catch { ban.textContent = "No pudimos confirmar tu pago todavía. Consulta tu boleto en unos minutos con tu ID."; }
 }
