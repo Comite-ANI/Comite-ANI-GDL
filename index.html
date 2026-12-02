@@ -163,6 +163,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal .box{background:var(--card);border-radius:16px;padding:16px;max-width:min(720px,100%);max-height:90vh;overflow:auto}
 .modal img{max-width:100%;display:block;border-radius:8px;margin-top:10px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fallback{margin-top:4px;text-align:left}
+.fallback summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft);padding:10px 0;min-height:44px}
+.fallback[open] summary{margin-bottom:8px}
+.consult{display:flex;gap:10px;flex-wrap:wrap;max-width:560px}
+.consult input{flex:1 1 220px}
+.result{margin-top:16px;border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--card);max-width:560px}
+.result[hidden]{display:none}
+.result.ok{border-color:#1f6b45;background:light-dark(#eef7f1,#10261a)}
+.result.wait{border-color:var(--oro);background:light-dark(#fbf5e8,#2a2112)}
+.result b{display:block;font-family:"Playfair Display",serif;font-size:22px;margin-bottom:4px}
+.result p{margin:0 0 10px}.result p:last-child{margin:0}
+.banner{background:#1f6b45;color:#fff;padding:14px max(5vw,16px);text-align:center;font-weight:600}
+.banner.wait{background:#6d5320}
+.banner[hidden]{display:none}
 /* nosotros / pie */
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .about h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
@@ -206,6 +220,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 
 <main>
 <div id="viewHome">
+<div class="banner" id="retBanner" role="status" hidden></div>
 <section class="band hero" id="inicio">
   <svg class="lines" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g fill="none" stroke="#3d0717" stroke-width="3">
@@ -255,7 +270,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         <li>Coffee break y networking al terminar</li>
         <li>Lista de asistencia al llegar: trae tu credencial UP</li>
       </ul>
-      <div class="raffle" id="raffleBox"><strong>Paga con Mercado Pago y sube tu comprobante a más tardar el 31 de enero</strong> y entras a la rifa de una tarjeta de regalo de Amazon de $500.</div>
+      <div class="raffle" id="raffleBox"><strong>Paga con Mercado Pago a más tardar el 31 de enero</strong> y entras automáticamente a la rifa de una tarjeta de regalo de Amazon de $500.</div>
     </div>
 
     <form class="card" id="ticketForm" novalidate>
@@ -281,19 +296,32 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         <div class="folio" id="tFolio"></div>
         <p id="tNext" class="lead" style="margin:0 auto 16px"></p>
         <div class="upbox" id="upBox" hidden>
-          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" target="_blank" rel="noopener" style="width:100%;margin-bottom:16px">Pagar $97 con Mercado Pago</a>
-          <div class="hint" id="mpLink" style="margin:-8px 0 16px;overflow-wrap:anywhere">Si no se abre, entra a mpago.la/2YzW4he</div>
-          <label class="l" for="tFile">Cuando pagues, sube tu comprobante</label>
-          <input type="file" id="tFile" accept="image/*">
-          <div class="hint">Captura de pantalla del pago en Mercado Pago. Tu lugar queda confirmado cuando el Comité verifica el pago.<span id="rifaHint"> Si lo subes a más tardar el 31 de enero, entras a la rifa.</span></div>
-          <p class="err" id="upErr" role="alert"></p>
-          <button class="btn btn-vino" type="button" id="upBtn" style="width:100%">Enviar comprobante</button>
-          <p class="done" id="upOk" hidden>Comprobante recibido. Ya estás participando en la rifa; te confirmaremos el pago.</p>
+          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" target="_blank" rel="noopener" style="width:100%;margin-bottom:10px">Pagar $97 con Mercado Pago</a>
+          <div class="hint">Pagas en la página segura de Mercado Pago. En cuanto se acredite, tu boleto queda pagado automáticamente.<span id="rifaHint"> Si pagas a más tardar el 31 de enero, entras a la rifa.</span></div>
+          <details class="fallback">
+            <summary>¿Ya pagaste y tu boleto no aparece como pagado? Sube tu comprobante</summary>
+            <input type="file" id="tFile" accept="image/*" aria-label="Comprobante de pago">
+            <p class="err" id="upErr" role="alert"></p>
+            <button class="btn btn-vino" type="button" id="upBtn" style="width:100%">Enviar comprobante</button>
+            <p class="done" id="upOk" hidden>Comprobante recibido. El Comité revisará tu pago.</p>
+          </details>
         </div>
         <button class="btn btn-oro" type="button" id="tAgain">Registrar otro boleto</button>
       </div>
       <p class="demo" id="demoNote" hidden>Vista de prueba: los registros se guardan solo en este navegador.</p>
     </form>
+  </div>
+</section>
+
+<section class="band" id="consulta" style="padding-top:0">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,34px);margin-bottom:8px">Consulta tu boleto</h2>
+    <p class="lead">¿Ya compraste? Escribe tu ID UP para ver si tu pago ya quedó registrado.</p>
+    <form class="consult" id="cForm" novalidate>
+      <input type="text" id="cId" inputmode="numeric" maxlength="12" placeholder="Tu ID UP" aria-label="ID UP">
+      <button class="btn btn-vino" type="submit" id="cBtn">Consultar</button>
+    </form>
+    <div class="result" id="cRes" hidden aria-live="polite"></div>
   </div>
 </section>
 
@@ -489,7 +517,8 @@ $("ticketForm").addEventListener("submit", async e => {
     if (typeof r.vendidos === "number") sold = r.vendidos;
     lastTicket = { id, pay };
     $("tFolio").textContent = "CNV-" + id;
-    $("tNext").textContent = `Ahora paga $${PRICE} con Mercado Pago y sube aquí la captura de tu pago. El 4 de febrero nos vemos en la Terraza de Rectoría; trae tu credencial para firmar la lista.`;
+    if (r.pagar && /^https:\/\//.test(r.pagar)) $("mpBtn").href = r.pagar;
+    $("tNext").textContent = `Último paso: paga $${PRICE} con Mercado Pago. El 4 de febrero nos vemos en la Terraza de Rectoría; trae tu credencial para firmar la lista.`;
     $("upBox").hidden = false; $("upOk").hidden = true; $("upErr").textContent = ""; $("upBtn").hidden = false; $("tFile").value = "";
     $("ticketFields").hidden = true; $("tOk").classList.add("show");
   } catch (x) {
@@ -520,15 +549,60 @@ $("upBtn").addEventListener("click", async () => {
   const btn = $("upBtn"); btn.disabled = true; btn.textContent = "Subiendo…";
   try {
     const img = await shrink(f);
-    let enRifa = rifaAbierta();
-    if (API) { const r = await post({ tipo: "comprobante", id: lastTicket.id, imagen: img }); if (!r.ok) throw new Error(r.error); if (typeof r.rifa === "boolean") enRifa = r.rifa; }
+    if (API) { const r = await post({ tipo: "comprobante", id: lastTicket.id, imagen: img }); if (!r.ok) throw new Error(r.error); }
     else { const c = local.read("ani_comp"); c[lastTicket.id] = img.length; local.write("ani_comp", c); }
-    $("upOk").textContent = enRifa ? "Comprobante recibido. Ya estás participando en la rifa; te confirmaremos el pago." : "Comprobante recibido. Te confirmaremos tu pago.";
     $("upOk").hidden = false; btn.hidden = true;
   } catch (x) {
     err.textContent = x.message === "pesada" ? "La imagen es muy pesada. Prueba con una captura de pantalla." : "No se pudo subir tu comprobante. Intenta de nuevo o mándaselo a tu vendedor.";
   } finally { btn.disabled = false; btn.textContent = "Enviar comprobante"; }
 });
+
+/* consulta de boleto y regreso de Mercado Pago */
+async function consultar(id) {
+  if (!API) return { ok: true, existe: !!local.read("ani_boletos")[id], folio: "CNV-" + id, pagado: false, pagar: $("mpBtn").href };
+  return (await fetch(API + "?id=" + encodeURIComponent(id))).json();
+}
+function showResult(r, id) {
+  const box = $("cRes"); box.hidden = false; box.className = "result"; box.textContent = "";
+  const b = document.createElement("b"), p = document.createElement("p");
+  box.append(b, p);
+  if (!r.ok) { b.textContent = "Revisa tu ID"; p.textContent = "Escribe tu ID UP completo."; return; }
+  if (!r.existe) { b.textContent = "No encontramos un boleto con ese ID"; p.textContent = "Revisa que esté bien escrito o regístrate en la sección de boletos."; return; }
+  if (r.pagado) {
+    box.classList.add("ok"); b.textContent = "Boleto pagado · " + r.folio;
+    p.textContent = "Tu lugar está confirmado. Te esperamos el 4 de febrero en la Terraza de Rectoría." + (r.rifa ? " Ya participas en la rifa de la tarjeta Amazon de $500." : "");
+    return;
+  }
+  box.classList.add("wait"); b.textContent = "Boleto registrado · pago pendiente";
+  p.textContent = "Todavía no vemos tu pago. Si acabas de pagar, puede tardar unos minutos; vuelve a consultar en un rato.";
+  if (r.pagar && /^https:\/\//.test(r.pagar)) {
+    const a = document.createElement("a"); a.className = "btn btn-oro small-btn"; a.href = r.pagar; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Pagar $97 con Mercado Pago";
+    const q = document.createElement("p"); q.appendChild(a); box.appendChild(q);
+  }
+}
+$("cForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = $("cId").value.replace(/[^0-9A-Za-z]/g, "").slice(0, 12);
+  if (id.length < 4) return showResult({ ok: false });
+  const btn = $("cBtn"); btn.disabled = true; btn.textContent = "Consultando…";
+  try { showResult(await consultar(id), id); }
+  catch { showResult({ ok: true, existe: true, pagado: false }); }
+  finally { btn.disabled = false; btn.textContent = "Consultar"; }
+});
+async function regreso() {
+  const q = new URLSearchParams(location.search), folio = q.get("folio");
+  if (!folio) return;
+  history.replaceState(null, "", location.pathname);
+  const id = folio.replace(/^CNV-/, "").replace(/[^0-9A-Za-z]/g, "").slice(0, 12), ban = $("retBanner");
+  ban.hidden = false; ban.className = "banner wait"; ban.textContent = "Estamos confirmando tu pago…";
+  try {
+    let r = await consultar(id);
+    if (r.ok && r.existe && !r.pagado) { await new Promise(t => setTimeout(t, 4000)); r = await consultar(id); }
+    $("cId").value = id; showResult(r, id);
+    if (r.ok && r.pagado) { ban.className = "banner"; ban.textContent = "¡Pago confirmado! Tu boleto " + r.folio + " está listo. Te esperamos el 4 de febrero."; }
+    else { ban.textContent = "Tu pago se está procesando. Consulta tu boleto en unos minutos con tu ID."; }
+  } catch { ban.textContent = "No pudimos confirmar tu pago todavía. Consulta tu boleto en unos minutos con tu ID."; }
+}
 
 /* acceso anticipado Día del Negociante */
 $("earlyForm").addEventListener("submit", async e => {
@@ -552,6 +626,7 @@ if (location.hash && location.hash !== "#congreso") history.replaceState(null, "
 route();
 window.scrollTo(0, 0);
 refresh();
+regreso();
 }
 </script>
 
