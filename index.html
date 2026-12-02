@@ -186,6 +186,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .going[hidden]{display:none}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--vino);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.pts{display:inline-flex;align-items:center;gap:8px;background:var(--oro);color:#2a0b15;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;margin:0 0 20px}
+.pts svg{width:18px;height:18px}
+.adult{font-size:13px;color:var(--soft);margin:-8px 0 0}
 /* nosotros / pie */
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .about h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
@@ -250,6 +253,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         <li><b>6:30 p. m.</b></li>
         <li><b>Terraza de Rectoría</b> · UP Guadalajara</li>
       </ul>
+      <p class="pts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L10 14.9l-5.3 2.7 1-5.8L1.5 7.7l5.9-.9z" fill="#5e0c25"/></svg>Vale 2 puntos profesionales</p>
       <div class="speakers">
         <div class="speaker"><span>Ponente</span><strong>Israel Macías</strong></div>
         <div class="speaker"><span>Ponente</span><strong>Nora Ampudia</strong></div>
@@ -272,13 +276,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     <div>
       <h2>Aparta tu lugar</h2>
       <p class="lead">Solo hay 80 lugares en la Terraza de Rectoría. Registra tu boleto, elige a la persona del Comité que te lo vendió y paga en línea con Mercado Pago.</p>
-      <div class="price">$97 <small>MXN por persona</small></div>
+      <div class="price">$120 <small>MXN por persona</small></div>
       <div style="margin-top:14px"><span class="pill mod" id="buyPill"><i></i><span>Disponibilidad moderada</span></span></div>
       <ul class="perks">
+        <li><b>2 puntos profesionales</b> por asistir</li>
         <li>Conversatorio con Israel Macías y Nora Ampudia</li>
+        <li>Tu boleto incluye bebida: <b>cerveza</b></li>
         <li>Coffee break y networking al terminar</li>
         <li>Lista de asistencia al llegar: trae tu credencial UP</li>
       </ul>
+      <p class="adult">Bebidas alcohólicas solo para mayores de 18 años.</p>
       <div class="raffle" id="raffleBox"><strong>Paga con Mercado Pago a más tardar el 31 de enero</strong> y entras automáticamente a la rifa de una tarjeta de regalo de Amazon de $500.</div>
     </div>
 
@@ -296,7 +303,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         </div>
         <p class="err" id="tErr" role="alert"></p>
         <button class="btn btn-vino" type="submit" id="tBtn" style="width:100%">Adquiere tu boleto</button>
-        <p class="hint" style="text-align:center;margin:10px 0 0">Al dar clic te llevamos a Mercado Pago para pagar $97 con tarjeta, saldo de Mercado Pago o efectivo. Al confirmarse el pago te mandamos tu boleto a tu correo UP.</p>
+        <p class="hint" style="text-align:center;margin:10px 0 0">Al dar clic te llevamos a Mercado Pago para pagar $120 con tarjeta, saldo de Mercado Pago o efectivo. Al confirmarse el pago te mandamos tu boleto a tu correo UP.</p>
       </div>
       <div class="ok" id="tOk" aria-live="polite">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#8a1538"/><path d="M17 29l7 7 15-16" fill="none" stroke="#d8bd85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -305,7 +312,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         <p class="going" id="tGoing" hidden><span class="spin" aria-hidden="true"></span>Te estamos llevando a Mercado Pago…</p>
         <p id="tNext" class="lead" style="margin:0 auto 16px"></p>
         <div class="upbox" id="upBox" hidden>
-          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" style="width:100%;margin-bottom:10px">Pagar $97 con Mercado Pago</a>
+          <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" style="width:100%;margin-bottom:10px">Pagar $120 con Mercado Pago</a>
           <div class="hint">Pagas en la página segura de Mercado Pago. En cuanto se acredite, tu boleto queda pagado automáticamente.<span id="rifaHint"> Si pagas a más tardar el 31 de enero, entras a la rifa.</span></div>
           <details class="fallback">
             <summary>¿Ya pagaste y tu boleto no aparece como pagado? Sube tu comprobante</summary>
@@ -449,7 +456,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 {
 /* Pega aquí la URL de la aplicación web de Apps Script (termina en /exec). Vacía = modo de prueba. */
 const API = "https://script.google.com/macros/s/AKfycbyVacunm0G3JbUc_IjH79IYYhfypXh757L6pjngxHexuAQLUB5RVwtPeJb3zFSPlMxo/exec";
-let CAP = 80; const LOW = 50, PRICE = 97;
+let CAP = 80; const LOW = 50, PRICE = 120;
 const RIFA_HASTA = new Date("2027-01-31T23:59:59-06:00"), rifaAbierta = () => new Date() <= RIFA_HASTA;
 const SELLERS = ["Diego Efraín González Marroquín","Jesús Salomón Quiñones Ochoa","Valentina Galaviz Buelna","Diego Alejandro Leija Massaky","Diego Rafael Rivera Hernández","Lisania Guadalupe Romo Delgadillo","Giovanni Alberto Barrios Saglimbeni","Santiago Acosta López","Anne Nicole Seefoo Acuña","Luz Elena Clemente Espinoza","Valeria Magaña Torres","Galia Fernanda Garibay Ríos","Natalia Guzmán Quintero","Sofía Villarejo Ruiz"];
 const CG_PHOTOS = [["congreso-grupo","Alumnos de ANI en el congreso"],["aula-magna","Ponencia en el auditorio"],["conferencia","Conferencia durante el congreso"]];
@@ -589,7 +596,7 @@ function showResult(r, id) {
   box.classList.add("wait"); b.textContent = "Boleto registrado · pago pendiente";
   p.textContent = "Todavía no vemos tu pago. Si acabas de pagar, puede tardar unos minutos; vuelve a consultar en un rato.";
   if (r.pagar && /^https:\/\//.test(r.pagar)) {
-    const a = document.createElement("a"); a.className = "btn btn-oro small-btn"; a.href = r.pagar; a.textContent = "Pagar $97 con Mercado Pago";
+    const a = document.createElement("a"); a.className = "btn btn-oro small-btn"; a.href = r.pagar; a.textContent = "Pagar $120 con Mercado Pago";
     const q = document.createElement("p"); q.appendChild(a); box.appendChild(q);
   }
 }
