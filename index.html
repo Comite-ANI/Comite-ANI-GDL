@@ -188,7 +188,42 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pts{display:inline-flex;align-items:center;gap:8px;background:var(--oro);color:#2a0b15;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;margin:0 0 20px}
 .pts svg{width:18px;height:18px}
-.adult{font-size:13px;color:var(--soft);margin:-8px 0 0}
+.adult18{display:block;font-size:13px;color:#e6cfd5;margin-top:6px}
+/* teléfono */
+@media(max-width:860px){
+  .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .hero .pts{align-self:flex-start}
+  .hero-text{display:contents}
+  .hero .kicker{order:1}.hero h1{order:2}
+  .hero .cover{order:3;margin:6px 0 22px}
+  .hero .sub,.hero .facts,.hero .pts,.hero .speakers,.hero .cta-row{order:4}
+}
+@media(max-width:600px){
+  .nav{padding:8px 0 0}
+  .nav .wrap{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px}
+  .nav .wrap>a{padding:0 16px}
+  .nav nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 10px 6px;gap:2px}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{flex:none;font-size:14px;padding:10px 10px;white-space:nowrap}
+  html{scroll-padding-top:110px}
+  .hero h1{font-size:40px}
+  .hero .sub{font-size:17px}
+  .facts{gap:6px 16px}
+  .speakers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cta-row{flex-direction:column;align-items:stretch}
+  .cta-row .btn{width:100%}
+  .cta-row .pill{align-self:flex-start}
+  .price{font-size:44px}
+  form.card{padding:20px 16px;border-radius:16px}
+  .consult .btn{width:100%}
+  .early .date{font-size:42px}
+  .gal .head{align-items:flex-start}
+  .track figure{flex-basis:86%}
+  .cover .brand svg{height:28px}
+  .cover .upg{font-size:11px;padding:5px 9px}
+  footer .wrap{flex-direction:column;align-items:flex-start}
+  .btn{height:auto;padding:12px 22px;text-align:center;line-height:1.3;border-radius:28px}
+}
 /* nosotros / pie */
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .about h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
@@ -244,7 +279,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     </g>
   </svg>
   <div class="wrap">
-    <div>
+    <div class="hero-text">
       <p class="kicker">Conversatorio Económico · Comité ANI</p>
       <h1>México entre gigantes</h1>
       <p class="sub">Estados Unidos aprieta, China avanza y el T-MEC está en juego. ¿Dónde queda México y qué significa para los negocios que vas a construir? Dos economistas, una conversación sin rodeos.</p>
@@ -281,12 +316,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
       <ul class="perks">
         <li><b>2 puntos profesionales</b> por asistir</li>
         <li>Conversatorio con Israel Macías y Nora Ampudia</li>
-        <li>Tu boleto incluye bebida: <b>cerveza</b></li>
         <li>Coffee break y networking al terminar</li>
         <li>Lista de asistencia al llegar: trae tu credencial UP</li>
       </ul>
-      <p class="adult">Bebidas alcohólicas solo para mayores de 18 años.</p>
-      <div class="raffle" id="raffleBox"><strong>Paga con Mercado Pago a más tardar el 31 de enero</strong> y entras automáticamente a la rifa de una tarjeta de regalo de Amazon de $500.</div>
+      <div class="raffle"><strong>Tu boleto incluye cerveza</strong> para la convivencia al terminar el conversatorio.<span class="adult18">Bebidas alcohólicas solo para mayores de 18 años.</span></div>
     </div>
 
     <form class="card" id="ticketForm" novalidate>
@@ -313,7 +346,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         <p id="tNext" class="lead" style="margin:0 auto 16px"></p>
         <div class="upbox" id="upBox" hidden>
           <a class="btn btn-oro" id="mpBtn" href="https://mpago.la/2YzW4he" style="width:100%;margin-bottom:10px">Pagar $120 con Mercado Pago</a>
-          <div class="hint">Pagas en la página segura de Mercado Pago. En cuanto se acredite, tu boleto queda pagado automáticamente.<span id="rifaHint"> Si pagas a más tardar el 31 de enero, entras a la rifa.</span></div>
+          <div class="hint">Pagas en la página segura de Mercado Pago. En cuanto se acredite, tu boleto queda pagado automáticamente.</div>
           <details class="fallback">
             <summary>¿Ya pagaste y tu boleto no aparece como pagado? Sube tu comprobante</summary>
             <input type="file" id="tFile" accept="image/*" aria-label="Comprobante de pago">
@@ -457,7 +490,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 /* Pega aquí la URL de la aplicación web de Apps Script (termina en /exec). Vacía = modo de prueba. */
 const API = "https://script.google.com/macros/s/AKfycbyVacunm0G3JbUc_IjH79IYYhfypXh757L6pjngxHexuAQLUB5RVwtPeJb3zFSPlMxo/exec";
 let CAP = 80; const LOW = 50, PRICE = 120;
-const RIFA_HASTA = new Date("2027-01-31T23:59:59-06:00"), rifaAbierta = () => new Date() <= RIFA_HASTA;
 const SELLERS = ["Diego Efraín González Marroquín","Jesús Salomón Quiñones Ochoa","Valentina Galaviz Buelna","Diego Alejandro Leija Massaky","Diego Rafael Rivera Hernández","Lisania Guadalupe Romo Delgadillo","Giovanni Alberto Barrios Saglimbeni","Santiago Acosta López","Anne Nicole Seefoo Acuña","Luz Elena Clemente Espinoza","Valeria Magaña Torres","Galia Fernanda Garibay Ríos","Natalia Guzmán Quintero","Sofía Villarejo Ruiz"];
 const CG_PHOTOS = [["congreso-grupo","Alumnos de ANI en el congreso"],["aula-magna","Ponencia en el auditorio"],["conferencia","Conferencia durante el congreso"]];
 const PHOTOS = [["panel-negociante","Panel en el Día del Negociante"],["aula-magna","Conferencia en el auditorio"],["panel","Panel con invitados"],["conferencia","Conferencia con alumnos"],["ponente","Ponente frente al auditorio"],["congreso-grupo","Comité ANI en un congreso"]];
@@ -590,7 +622,7 @@ function showResult(r, id) {
   if (!r.existe) { b.textContent = "No encontramos un boleto con ese ID"; p.textContent = "Revisa que esté bien escrito o regístrate en la sección de boletos."; return; }
   if (r.pagado) {
     box.classList.add("ok"); b.textContent = "Boleto pagado · " + r.folio;
-    p.textContent = "Tu lugar está confirmado. Te esperamos el 4 de febrero en la Terraza de Rectoría." + (r.rifa ? " Ya participas en la rifa de la tarjeta Amazon de $500." : "");
+    p.textContent = "Tu lugar está confirmado. Te esperamos el 4 de febrero en la Terraza de Rectoría.";
     return;
   }
   box.classList.add("wait"); b.textContent = "Boleto registrado · pago pendiente";
@@ -639,7 +671,6 @@ $("earlyForm").addEventListener("submit", async e => {
   } catch { err.textContent = "No se pudo guardar tu registro. Intenta de nuevo."; }
 });
 
-if (!rifaAbierta()) { $("raffleBox").hidden = true; $("rifaHint").hidden = true; }
 paint();
 try { history.scrollRestoration = "manual"; } catch {}
 if (location.hash && location.hash !== "#congreso") history.replaceState(null, "", location.pathname + location.search);
